@@ -1,0 +1,6 @@
+.DS_Store
+.thumbnail
+
+# 網頁未使用的原始資料 / 中間檔（不公開）
+uploads/
+scraps/

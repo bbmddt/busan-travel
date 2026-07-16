@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<style>
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { padding: 0; }
+    div[style*="position:sticky"] { display: none !important; }
+    div[data-screen-label] ~ div[data-screen-label] { break-before: page; }
+    div[data-appendix-section] { break-before: page; }
+    div[data-photo-block] { break-before: page; break-inside: avoid; display: flex; flex-direction: column; justify-content: center; min-height: 240mm; }
+    div[data-photo-block] img { max-height: 200mm; width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; }
+    div[data-photo-block]:first-of-type { break-before: avoid; }
+    *, *::before, *::after {
+      animation-delay: -99s !important; animation-duration: .001s !important;
+      animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+      animation-play-state: running !important; transition-duration: 0s !important;
+    }
+  }
+</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    a:hover { opacity: 0.75; }
+  </style>
+</helmet>
+<div style="background:#FAF3E8; min-height:100vh; padding:28px 0 72px; font-family:'Noto Sans TC',sans-serif; color:#3A3229;">
+  <div style="max-width:720px; margin:0 auto; padding:0 10px; zoom:{{ fontScale }};">
+
+    <div style="text-align:center; padding:12px 0 22px;">
+      <div style="font-family:'Baloo 2',sans-serif; font-weight:800; font-size:38px; color:#2F6690; letter-spacing:1px;">釜山自由行</div>
+      <div style="margin-top:8px; font-size:15px; color:#8A7A68; font-weight:600;">2026.08.23（日）→ 08.29（六）・ 7天6夜</div>
+    </div>
+
+    <div style="position:sticky; top:0; z-index:10; background:rgba(250,243,232,0.92); backdrop-filter:blur(6px); margin:0 -16px 22px; padding:10px 16px; display:flex; gap:8px; overflow-x:auto;">
+      <sc-for list="{{ days }}" as="day" hint-placeholder-count="7">
+        <a href="{{ day.anchor }}" style="flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#FFFFFF; border:1.5px solid {{ day.color }}; color:{{ day.color }}; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap;">
+          <span>{{ day.emoji }}</span><span>{{ day.dateLabel }}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <sc-for list="{{ days }}" as="day" hint-placeholder-count="7">
+      <div id="{{ day.anchorId }}" data-screen-label="{{ day.dayLabel }}" style="background:#FFFFFF; border-radius:20px; box-shadow:0 4px 18px rgba(60,40,20,0.08); margin-bottom:26px; overflow:hidden; border:1px solid rgba(0,0,0,0.05);">
+
+        <div style="background:{{ day.color }}; padding:18px 20px; display:flex; align-items:center; gap:14px; color:#FFFFFF; break-inside:avoid; break-after:avoid;">
+          <div style="font-size:30px; line-height:1;">{{ day.emoji }}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:13px; opacity:0.9; font-weight:700; letter-spacing:1px;">{{ day.dateLabel }}（{{ day.weekday }}）</div>
+            <div style="font-size:19px; font-weight:800; font-family:'Baloo 2',sans-serif; margin-top:2px;">{{ day.theme }}</div>
+          </div>
+        </div>
+
+        <div style="padding:16px 20px 6px;">
+          <sc-for list="{{ day.items }}" as="item" hint-placeholder-count="4">
+            <div style="display:flex; gap:12px; padding:11px 0; border-bottom:1px dashed #EFE4D4; break-inside:avoid;">
+              <div style="flex:0 0 76px; font-size:12.5px; font-weight:700; color:{{ day.color }}; padding-top:1px;">{{ item.time }}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:15px; font-weight:700; color:#3A3229;">{{ item.place }}</div>
+                <sc-if value="{{ item.showPass }}">
+                  <div style="display:inline-block; margin-top:5px; padding:2px 8px; border-radius:6px; background:#FDF0E4; color:#B5602F; font-size:11px; font-weight:700;">🎫 {{ item.pass }}</div>
+                </sc-if>
+                <sc-if value="{{ item.note }}">
+                  <div style="margin-top:5px; font-size:13px; color:#8A7A68; line-height:1.65; white-space:pre-line;">{{ item.note }}</div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ day.hasTips }}">
+          <div style="margin:6px 20px 18px; padding:12px 14px; background:#FBF6ED; border:1.5px dashed {{ day.color }}; border-radius:12px; break-inside:avoid;">
+            <div style="font-size:12px; font-weight:800; color:{{ day.color }}; margin-bottom:5px;">💡 小提醒</div>
+            <sc-for list="{{ day.tips }}" as="tip" hint-placeholder-count="2">
+              <div style="font-size:12.5px; color:#7A6A58; line-height:1.65;">・{{ tip }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </div>
+    </sc-for>
+
+    <div data-appendix-section="true" style="background:#FFFFFF; border-radius:20px; box-shadow:0 4px 18px rgba(60,40,20,0.08); margin-bottom:26px; overflow:hidden; border:1px solid rgba(0,0,0,0.05);">
+      <div style="background:oklch(0.42 0.06 260); padding:18px 20px; color:#FFFFFF;">
+        <div style="font-size:13px; opacity:0.9; font-weight:700; letter-spacing:1px;">附錄</div>
+        <div style="font-size:19px; font-weight:800; font-family:'Baloo 2',sans-serif; margin-top:2px;">路線／場地參考圖</div>
+      </div>
+      <div style="padding:18px 20px;">
+        <sc-for list="{{ refs }}" as="photo" hint-placeholder-count="3">
+          <div data-photo-block="true" style="margin-bottom:22px;">
+            <div style="font-size:15px; font-weight:700; color:#3A3229; margin-bottom:8px;">{{ photo.title }}</div>
+            <img src="{{ photo.src }}" alt="{{ photo.title }}" style="width:100%; border-radius:12px; display:block; border:1px solid #EFE4D4;"/>
+            <div style="margin-top:8px; font-size:13px; color:#8A7A68; line-height:1.65; white-space:pre-line;">{{ photo.caption }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="text-align:center; padding-top:6px; font-size:12px; color:#A89678;">行程僅供參考，實際依現場公告為準・祝旅途愉快 🌊</div>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 600, &quot;height&quot;: 900},
+  &quot;dayAccentStyle&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;multi&quot;, &quot;tsType&quot;: &quot;'multi' | 'mono'&quot;, &quot;options&quot;: [&quot;multi&quot;, &quot;mono&quot;], &quot;section&quot;: &quot;外觀&quot;},
+  &quot;showPassTags&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;外觀&quot;},
+  &quot;fontScale&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 1, &quot;min&quot;: 0.9, &quot;max&quot;: 1.3, &quot;step&quot;: 0.05, &quot;tsType&quot;: &quot;number&quot;, &quot;unit&quot;: &quot;x&quot;, &quot;section&quot;: &quot;外觀&quot;}
+}">
+class Component extends DCLogic {
+  renderVals() {
+    const monoColor = 'oklch(0.58 0.11 42)';
+    const palette = [
+      'oklch(0.60 0.12 42)',   // Day1 抵達 - 暖赭
+      'oklch(0.55 0.13 250)',  // Day2 機張 - 海洋藍
+      'oklch(0.62 0.15 25)',   // Day3 海雲台/廣安里 - 珊瑚橘
+      'oklch(0.55 0.10 190)',  // Day4 海雲台水族館 - 湖水綠
+      'oklch(0.66 0.13 85)',   // Day5 影島 - 芥末金
+      'oklch(0.55 0.10 145)',  // Day6 松島 - 鼠尾草綠
+      'oklch(0.50 0.09 320)',  // Day7 Check out - 淺紫灰
+    ];
+
+    const useMulti = (this.props.dayAccentStyle ?? 'multi') === 'multi';
+    const showPass = this.props.showPassTags ?? true;
+    const fontScale = this.props.fontScale ?? 1;
+
+    const raw = [
+      {
+        dateLabel: '8/23', weekday: '日', theme: '抵達・Check in', emoji: '✈️',
+        items: [
+          { time: '17:05–18:00', place: '抵達金海機場', note: '通關、領行李、小額換匯。\n領釜山Pass，機場WiFi Dosirak（Gate3旁），營業時間17:00–21:30。\nUber XL 機場到海雲台 ₩28,000（台幣約600–700），可用 Klook 預訂約台幣400。' },
+          { time: '18:00–19:00', place: 'Check in 帕萊德鋯石公寓', note: 'Check in：16:00–23:00' },
+          { time: '19:30–21:00', place: '晚餐：巨松排骨 & CU或GS25（買隔天早餐）', note: '巨松排骨，營業時間11:00–16:00；17:00–23:00' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/24', weekday: '一', theme: '機張：Skyline Luge・膠囊列車・海岸列車・廣安里 Yacht Holic', emoji: '🎢',
+        items: [
+          { time: '08:30–09:00', place: '民宿走路到尾浦站', note: '換海岸列車券（票券要收好，無限搭乘，7站只能進一次），站務員會排最快的搭乘時間，可以搭9:00、9:30，來不及這時段，直接搭Uber到Skyline Luge（大約10分鐘）。' },
+          { time: '09:30–10:00', pass: '釜山Pass', place: '尾浦站（海岸列車）→ 松亭站', note: '車程約30分鐘，出發前10分鐘停止驗票登車，禁止吃東西。' },
+          { time: '10:00–10:30', place: '松亭站（Uber）→ Skyline Luge', note: '如需換票，建議9:30–9:45到達現場。' },
+          { time: '10:30–12:00', pass: '官網購票', place: 'Skyline Luge', note: '官網買（QR code），到場直接去拿安全帽（備浴帽）排纜車，不用去售票亭排換票。大人₩36,000（3次）；小孩共乘₩15,000（一次性費用）。右線為新手，左線較刺激，由兩條分支為4條。' },
+          { time: '12:00–14:30', place: '樂天Outlet（午餐）／海鮮／青沙浦吃飯', note: '樂天Outlet有冷氣。' },
+          { time: '14:30–15:30', place: '樂天Outlet（Uber）→ 松亭（海岸列車）→ 青沙浦', note: '海岸列車，如果有搭到上午班次，可選擇不搭。車程約20分鐘，停靠站：松亭－九德浦－踏石觀景台－青沙浦（小鎌倉），車廂有冷氣。' },
+          { time: '15:30–16:00', place: '青沙浦（小鎌倉）逛逛', note: '如行程提前，看膠囊是否可提早搭乘。' },
+          { time: '16:30–17:00', pass: '需預約・自費（前4週的週二早上6點訂票）', place: '膠囊列車（青沙浦→尾浦）', note: '最晚16:00要到青沙浦，上2樓掃QR code，領號碼牌。快到前10分鐘有海景可拍照。' },
+          { time: '17:00–18:30', place: '晚餐：大海鮑魚粥或瓦房鱈魚湯／或回民宿休息', note: '搭船前1小時吃7分飽，前半小時到1小時吃暈船藥。\n大海鮑魚粥，營業時間7:00–14:30；16:00–20:00\n瓦房鱈魚湯，營業時間8:00–20:40' },
+          { time: '18:30–19:00', place: '前往Yacht Holic ＆ 辦理登船', note: '廣安里海洋休閒運動中心（광안리 해양레포츠센터），車程30分鐘；提早30分鐘辦理登船。' },
+          { time: '19:30–20:20', pass: '需預約，釜山Pass 8折', place: 'Yacht Holic', note: '全程50分鐘（含煙火），8月下旬約19點日落。8折後金額：大人₩27,200；小孩₩19,200。準備袋子。' },
+          { time: '20:20–22:00', place: '廣安里逛逛 & 回民宿', note: '' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/25', weekday: '二', theme: '海雲台：Club D Oasis', emoji: '⛵',
+        items: [
+          { time: '09:00–10:00', place: '早餐：Who\'s who mumu', note: '營業時間9:00–19:00' },
+          { time: '10:00–16:00', pass: '釜山Pass', place: 'Club D Oasis（午餐）', note: '釜山Pass（4小時汗蒸幕），加購水上樂園₩10,000（多兩小時）。自備泳衣褲和泳帽／鴨舌帽，4歲以上不能進女更衣室。' },
+          { time: '16:00–18:30', place: '海雲台沙灘或回民宿休息', note: '' },
+          { time: '18:30–', place: '海雲台大街（水邊最高豬肉湯飯）或傳統市場（31公分海鮮刀削麵）', note: '水邊最高豬肉湯飯，24小時營業\n31公分海鮮刀削麵，營業時間10:50–14:50；16:00–20:50' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/26', weekday: '三', theme: '海雲台：Sealife水族館・X the Sky', emoji: '🐠',
+        items: [
+          { time: '09:00–10:00', place: 'Check out ＆ 寄放行李', note: 'Check out：11:00前' },
+          { time: '', place: '早餐', note: '' },
+          { time: '10:00–12:30', pass: '釜山Pass 7折', place: 'Sealife 水族館', note: '營業時間10:00–19:00（最後入場18:00）。\n小水獺餵食10:30／15:00，B2水獺缸。\n人魚表演11:00／13:00／15:00／16:30，每場15分鐘，建議10分鐘前卡位，B2–B3珊瑚缸。\n企鵝餵食11:30／15:30，B2企鵝館。\n鯊魚餵食12:00／16:00，B3海洋劇場。' },
+          { time: '12:30–13:30', place: '午餐', note: '' },
+          { time: '13:30–15:30', pass: '釜山Pass', place: 'X the Sky', note: '營業時間10:00–21:00（20:30停止入場）' },
+          { time: '15:30–', place: '移動到南浦，Check in', note: 'Check in：15:00後' },
+          { time: '', pass: '預約', place: '晚餐：味贊王富平店', note: '營業時間12:00–15:00；17:00–23:00，建議訂位。' },
+          { time: '', place: '富平罐頭市場', note: '營業時間9:00–23:30' },
+          { time: '', place: 'BIFF廣場（藥局／大創／Olive Young）', note: 'BIFF廣場，營業時間24小時\n大創，營業時間10:00–22:00\nOlive Young，營業時間10:30–22:30\n藥局遍布，看到招牌有「약」字即可購入韓國常備藥。' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/27', weekday: '四', theme: '影島：白淺灘文化・Arte Museum', emoji: '🎨',
+        items: [
+          { time: '上午', place: '早餐：Momos冠軍咖啡', note: '' },
+          { time: '上午', place: '白淺灘文化', note: '' },
+          { time: '中午', place: '午餐：明星一隻雞', note: '營業時間11:00–22:30' },
+          { time: '下午', pass: '釜山Pass', place: 'Arte Museum', note: '' },
+          { time: '下午', place: 'P.art 咖啡廳', note: '室內海景第一排、階梯式座位、大烘焙坊。' },
+          { time: '晚上', place: '晚餐：李在模披薩2號店', note: '營業時間10:00–21:00' },
+          { time: '晚上', place: '光復路時尚街（藥局／大創／Olive Young）', note: '營業時間10:00–21:00' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/28', weekday: '五', theme: '松島：松島水晶纜車', emoji: '🚡',
+        items: [
+          { time: '上午', place: '早餐', note: '營業時間9:00–22:00' },
+          { time: '上午', pass: '釜山Pass', place: '松島水晶纜車', note: '' },
+          { time: '中午–下午', place: '樂天百貨光復店（午餐）', note: '營業時間10:30–20:00' },
+          { time: '中午–下午', place: '樂天超市', note: '營業時間10:00–23:00，B1。水果：葡萄、水蜜桃。' },
+          { time: '', pass: '預約', place: '看是否預約醫美', note: '' },
+          { time: '晚上', place: '晚餐', note: '' },
+        ],
+        tips: [],
+      },
+      {
+        dateLabel: '8/29', weekday: '六', theme: 'Check out・機場退稅', emoji: '🛫',
+        items: [
+          { time: '上午', place: 'Check out', note: 'Check out：11:00前' },
+          { time: '中午', place: '前往金海機場（早午餐）＆ 辦理退稅', note: '退稅：攜帶護照及所有退稅單據。\n安檢前機台掃描：出境大廳Gate 4旁。\n安檢後（右轉）領取現金：4號登機門對面櫃台。' },
+          { time: '下午', place: 'Take off', note: '' },
+        ],
+        tips: [
+          '單筆消費滿₩15,000即符合退稅資格：',
+          '① Tax Refund／Tax Free（機場退稅）：若單筆稅金超過₩75,000（購買金額約₩1,000,000–1,099,999），需給人工海關窗口查驗商品蓋章，建議先別托運。',
+          '② Immediate Tax Free（即刻退稅）',
+          '③ Duty Free（免稅）',
+        ],
+      },
+    ];
+
+    const refs = [
+      { title: 'Skyline Luge 賽道地圖', src: 'assets/skylineLuge.jpg', caption: '右線 Marine／Wind 為新手道，左線 Peak／Forest 較刺激；由兩條分支共4條賽道，Top Terminal 為起點。' },
+      { title: '松亭站海岸列車時刻表（開往尾浦）', src: 'assets/songjeong-timetable.png', caption: '首班車09:00，末班車21:30，約每30分鐘一班。出發前抓準時間到站，避免久候。' },
+      { title: 'Sealife 水族館樓層導覽圖', src: 'assets/sealife-map.png', caption: 'B2：水獺區、企鵝區、人魚秀座位。B3：鯊魚區（海洋劇場）、人魚秀座位、出口往B1。' },
+    ];
+
+    const days = raw.map((d, i) => ({
+      ...d,
+      dayLabel: 'Day ' + (i + 1),
+      anchorId: 'day-' + (i + 1),
+      anchor: '#day-' + (i + 1),
+      color: useMulti ? palette[i] : monoColor,
+      hasTips: d.tips.length > 0,
+      items: d.items.map(it => ({ ...it, showPass: showPass && !!it.pass })),
+    }));
+
+    return { days, fontScale, refs };
+  }
+}
+
+</script>
+<script>
+addEventListener('load', () => {
+  (async () => {
+    try { await document.fonts.ready; } catch (e) {}
+    const imgs = Array.from(document.images).filter((i) => !i.complete);
+    await Promise.race([
+      Promise.allSettled(imgs.map((i) => i.decode())),
+      new Promise((r) => setTimeout(r, 8000)),
+    ]);
+    setTimeout(() => window.print(), 800);
+  })();
+});
+</script>
+</body>
+</html>
